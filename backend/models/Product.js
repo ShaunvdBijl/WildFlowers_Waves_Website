@@ -40,8 +40,16 @@ const productSchema = new mongoose.Schema(
       min: 0,
     },
     images: {
-      type: [String], // URLs / paths to product images
+      type: [String], // Non-fixed relative paths (/uploads/...) or hosted URLs
       default: [],
+    },
+    imageData: {
+      type: Buffer,
+      select: false,
+    },
+    imageMimeType: {
+      type: String,
+      select: false,
     },
     category: {
       type: String,

@@ -1,13 +1,29 @@
-import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import React, { useState, useEffect } from 'react';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { signInWithEmailAndPassword, signInWithPopup } from 'firebase/auth';
 import { auth, googleProvider } from '../services/firebase';
+import { useAuth } from '../context/AuthContext';
 
 export default function LoginPage() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const rawRedirect = searchParams.get('redirect');
+  const safeRedirect =
+    rawRedirect && rawRedirect.startsWith('/') && !rawRedirect.startsWith('//')
+      ? rawRedirect
+      : null;
+
+  const { firebaseUser, profile, loading } = useAuth();
   const [form, setForm] = useState({ email: '', password: '' });
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
+
+  useEffect(() => {
+    if (!loading && firebaseUser && profile) {
+      const destination = safeRedirect || (profile.role === 'admin' ? '/admin' : '/dashboard');
+      navigate(destination, { replace: true });
+    }
+  }, [firebaseUser, profile, loading, navigate, safeRedirect]);
 
   const handleEmailLogin = async (e) => {
     e.preventDefault();
@@ -15,10 +31,8 @@ export default function LoginPage() {
     setSubmitting(true);
     try {
       await signInWithEmailAndPassword(auth, form.email, form.password);
-      navigate('/dashboard');
     } catch (err) {
       setError(err.message || 'Invalid email or password.');
-    } finally {
       setSubmitting(false);
     }
   };
@@ -28,10 +42,8 @@ export default function LoginPage() {
     setSubmitting(true);
     try {
       await signInWithPopup(auth, googleProvider);
-      navigate('/dashboard');
     } catch (err) {
       setError(err.message || 'Google sign-in failed.');
-    } finally {
       setSubmitting(false);
     }
   };
@@ -41,7 +53,7 @@ export default function LoginPage() {
       <div className="container" style={{ maxWidth: 420 }}>
         <h1 style={{ textAlign: 'center' }}>Log In</h1>
         <p style={{ textAlign: 'center', marginBottom: 32 }}>
-          Sign in to view your orders with Wildflowers &amp; Waves.
+          Sign in to place and view your orders with Wildflowers &amp; Waves.
         </p>
 
         <button
@@ -82,7 +94,10 @@ export default function LoginPage() {
         </form>
 
         <p style={{ textAlign: 'center', marginTop: 24 }}>
-          Don&apos;t have an account? <Link to="/signup">Sign up</Link>
+          Don&apos;t have an account?{' '}
+          <Link to={safeRedirect ? `/signup?redirect=${encodeURIComponent(safeRedirect)}` : '/signup'}>
+            Sign up
+          </Link>
         </p>
       </div>
     </div>

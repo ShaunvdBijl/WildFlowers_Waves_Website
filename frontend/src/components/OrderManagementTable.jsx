@@ -45,14 +45,22 @@ export default function OrderManagementTable({ idToken, orders, onOrderUpdated }
                 <span style={{ fontSize: '0.8rem', color: 'var(--grey-silver)' }}>{order.userId?.email}</span>
               </td>
               <td style={{ padding: 12 }}>
-                {order.items.map((item) => `${item.name} x${item.quantity}`).join(', ')}
+                <div>{order.items.map((item) => `${item.name} x${item.quantity}`).join(', ')}</div>
+                {order.notes && (
+                  <div style={{ fontSize: '0.82rem', color: 'var(--grey-silver)', marginTop: 4 }}>
+                    Note: {order.notes}
+                  </div>
+                )}
               </td>
-              <td style={{ padding: 12 }}>R{order.totalAmount}</td>
+              <td style={{ padding: 12 }}>
+                {order.totalAmount > 0 ? `R${order.totalAmount}` : 'Quote on review'}
+              </td>
               <td style={{ padding: 12 }}>
                 <OrderStatusBadge status={order.status} />
               </td>
               <td style={{ padding: 12, whiteSpace: 'nowrap' }}>
                 <button
+                  type="button"
                   className="btn btn-solid"
                   style={{ padding: '6px 14px', marginRight: 8 }}
                   disabled={updatingId === order._id || order.status === 'accepted'}
@@ -61,6 +69,16 @@ export default function OrderManagementTable({ idToken, orders, onOrderUpdated }
                   Accept
                 </button>
                 <button
+                  type="button"
+                  className="btn"
+                  style={{ padding: '6px 14px', marginRight: 8 }}
+                  disabled={updatingId === order._id || order.status === 'completed'}
+                  onClick={() => handleStatusChange(order._id, 'completed')}
+                >
+                  Complete
+                </button>
+                <button
+                  type="button"
                   className="btn"
                   style={{ padding: '6px 14px' }}
                   disabled={updatingId === order._id || order.status === 'declined'}

@@ -7,9 +7,16 @@ const orderItemSchema = new mongoose.Schema(
       type: mongoose.Schema.Types.ObjectId,
       ref: 'Product',
     },
+    galleryItemId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'GalleryItem',
+    },
     name: {
       type: String,
       required: true,
+    },
+    imageUrl: {
+      type: String,
     },
     quantity: {
       type: Number,
@@ -43,6 +50,11 @@ const orderSchema = new mongoose.Schema(
       type: Number,
       required: true,
       min: 0,
+    },
+    notes: {
+      type: String,
+      trim: true,
+      default: '',
     },
     status: {
       type: String,

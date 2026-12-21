@@ -12,10 +12,23 @@ const galleryItemSchema = new mongoose.Schema(
       type: String,
       required: true,
     },
+    imageData: {
+      type: Buffer,
+      select: false,
+    },
+    imageMimeType: {
+      type: String,
+      select: false,
+    },
     description: {
       type: String,
       trim: true,
       default: '',
+    },
+    price: {
+      type: Number,
+      min: 0,
+      default: 0,
     },
     category: {
       type: String,
@@ -23,7 +36,7 @@ const galleryItemSchema = new mongoose.Schema(
       default: 'Other',
     },
   },
-  { timestamps: { createdAt: true, updatedAt: false } }
+  { timestamps: { createdAt: true, updatedAt: true } }
 );
 
 module.exports = mongoose.model('GalleryItem', galleryItemSchema);

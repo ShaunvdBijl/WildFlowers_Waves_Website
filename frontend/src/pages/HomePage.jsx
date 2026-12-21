@@ -1,16 +1,47 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { getProducts } from '../services/api';
-import ProductCard from '../components/ProductCard';
+import { getGalleryItems, getProducts } from '../services/api';
+import GalleryCarousel from '../components/GalleryCarousel';
 
 export default function HomePage() {
-  const [featured, setFeatured] = useState([]);
+  const [carouselItems, setCarouselItems] = useState([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    getProducts()
-      .then((data) => setFeatured(data.slice(0, 3)))
-      .catch((err) => console.error('Failed to load featured products', err))
+    Promise.all([
+      getGalleryItems().catch((err) => {
+        console.error('Failed to load gallery items', err);
+        return [];
+      }),
+      getProducts().catch((err) => {
+        console.error('Failed to load products', err);
+        return [];
+      }),
+    ])
+      .then(([galleryData, productData]) => {
+        const mappedGallery = (galleryData || []).map((item) => ({
+          _id: item._id,
+          title: item.title,
+          imageUrl: item.imageUrl,
+          description: item.description,
+          category: item.category,
+          price: item.price || 0,
+          sourceType: 'gallery',
+        }));
+
+        const mappedProducts = (productData || []).map((prod) => ({
+          _id: prod._id,
+          slug: prod.slug,
+          title: prod.name,
+          imageUrl: prod.images?.[0] || '',
+          description: prod.shortDescription,
+          category: prod.category,
+          price: prod.price || 0,
+          sourceType: 'product',
+        }));
+
+        setCarouselItems([...mappedGallery, ...mappedProducts]);
+      })
       .finally(() => setLoading(false));
   }, []);
 
@@ -24,7 +55,7 @@ export default function HomePage() {
             Handmade, sustainable woodworking and woodcarving from Saint Helena Bay - designed with
             a zero-waste policy and a love for the coast.
           </p>
-          <div style={{ display: 'flex', gap: 16, justifyContent: 'center' }}>
+          <div style={{ display: 'flex', gap: 16, justifyContent: 'center', flexWrap: 'wrap' }}>
             <Link to="/gallery" className="btn btn-solid">
               Shop the Gallery
             </Link>
@@ -35,20 +66,16 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Featured products */}
+      {/* Featured gallery carousel */}
       <section className="section section-dark">
         <div className="container">
-          <h2 style={{ marginBottom: 32 }}>Featured Pieces</h2>
+          <h2 style={{ marginBottom: 32, textAlign: 'center' }}>Featured Pieces</h2>
           {loading ? (
-            <p>Loading products...</p>
-          ) : featured.length === 0 ? (
-            <p>Products coming soon - check back shortly.</p>
+            <p style={{ textAlign: 'center' }}>Loading gallery...</p>
+          ) : carouselItems.length === 0 ? (
+            <p style={{ textAlign: 'center' }}>Gallery photos coming soon - check back shortly.</p>
           ) : (
-            <div className="grid grid-3">
-              {featured.map((product) => (
-                <ProductCard key={product._id} product={product} />
-              ))}
-            </div>
+            <GalleryCarousel items={carouselItems} />
           )}
         </div>
       </section>
