@@ -29,8 +29,14 @@ export default function OrderList({ orders, emptyMessage }) {
             ))}
           </ul>
 
+          {order.notes && (
+            <p style={{ margin: '8px 0 0', fontSize: '0.88rem', color: 'var(--grey-silver)' }}>
+              Notes: {order.notes}
+            </p>
+          )}
+
           <p style={{ textAlign: 'right', fontWeight: 700, color: 'var(--blue-main)', marginTop: 12 }}>
-            Total: R{order.totalAmount}
+            Total: {order.totalAmount > 0 ? `R${order.totalAmount}` : 'Quote pending review'}
           </p>
         </div>
       ))}

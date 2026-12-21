@@ -23,12 +23,11 @@ services:
       - '5000:5000'
     env_file:
       - ./backend/.env.backend
-    environment:
-      - MONGO_URI=mongodb://mongo:27017/wildflowersandwaves
     depends_on:
       - mongo
     volumes:
       - ./backend:/app
+      - ./backend/uploads:/app/uploads
       - /app/node_modules
     networks:
       - ww-network

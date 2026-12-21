@@ -1,12 +1,6 @@
 // Intended path: /frontend/src/pages/SignUpPage.jsx
-//
-// UI is fully wired for Firebase - createUserWithEmailAndPassword and
-// signInWithPopup(GoogleAuthProvider) are the two trigger points. On success,
-// AuthContext's onAuthStateChanged listener automatically calls
-// POST /api/users/sync, so no manual sync call is needed here.
-
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import {
   createUserWithEmailAndPassword,
   signInWithPopup,
@@ -16,6 +10,13 @@ import { auth, googleProvider } from '../services/firebase';
 
 export default function SignUpPage() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const rawRedirect = searchParams.get('redirect');
+  const safeRedirect =
+    rawRedirect && rawRedirect.startsWith('/') && !rawRedirect.startsWith('//')
+      ? rawRedirect
+      : '/dashboard';
+
   const [form, setForm] = useState({ name: '', email: '', password: '' });
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -31,7 +32,7 @@ export default function SignUpPage() {
       if (form.name) {
         await updateProfile(cred.user, { displayName: form.name });
       }
-      navigate('/dashboard');
+      navigate(safeRedirect);
     } catch (err) {
       setError(err.message || 'Something went wrong creating your account.');
     } finally {
@@ -44,7 +45,7 @@ export default function SignUpPage() {
     setSubmitting(true);
     try {
       await signInWithPopup(auth, googleProvider);
-      navigate('/dashboard');
+      navigate(safeRedirect);
     } catch (err) {
       setError(err.message || 'Google sign-up failed.');
     } finally {
@@ -57,7 +58,7 @@ export default function SignUpPage() {
       <div className="container" style={{ maxWidth: 420 }}>
         <h1 style={{ textAlign: 'center' }}>Create Your Account</h1>
         <p style={{ textAlign: 'center', marginBottom: 32 }}>
-          Sign up to track your orders and enquiries with Wildflowers &amp; Waves.
+          Sign up to place and track your orders with Wildflowers &amp; Waves.
         </p>
 
         <button
@@ -104,6 +105,13 @@ export default function SignUpPage() {
 
           {error && <p style={{ color: 'crimson', marginTop: 16 }}>{error}</p>}
         </form>
+
+        <p style={{ textAlign: 'center', marginTop: 24 }}>
+          Already have an account?{' '}
+          <Link to={rawRedirect ? `/login?redirect=${encodeURIComponent(safeRedirect)}` : '/login'}>
+            Log in
+          </Link>
+        </p>
       </div>
     </div>
   );
